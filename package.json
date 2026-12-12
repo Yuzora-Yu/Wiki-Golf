@@ -1,0 +1,33 @@
+{
+  "name": "yuzora-wiki-golf",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "dev:server": "wrangler dev --ip 127.0.0.1 --port 8787",
+    "build": "vite build",
+    "types": "wrangler types --include-runtime=false",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.worker.json",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "format": "prettier --write .",
+    "lint": "prettier --check .",
+    "check": "npm run lint && npm run typecheck && npm test && npm run build",
+    "deploy": "npm run check && wrangler deploy --keep-vars"
+  },
+  "dependencies": {
+    "dompurify": "^3.3.0"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "^1.11.3",
+    "@cloudflare/workers-types": "latest",
+    "@playwright/test": "latest",
+    "@types/node": "latest",
+    "prettier": "^3.10.2",
+    "typescript": "latest",
+    "vite": "^8.4.2",
+    "vitest": "^4.1.0",
+    "wrangler": "4.173.1"
+  }
+}

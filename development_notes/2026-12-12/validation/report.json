@@ -1,0 +1,55 @@
+{
+  "date": "2026-12-12",
+  "status": "LOCAL_IMPLEMENTATION_VERIFIED",
+  "hosting": {
+    "deployed": false,
+    "portalListed": false,
+    "localPreview": "http://127.0.0.1:5188/",
+    "preparedPath": "/games/wiki-golf/"
+  },
+  "checks": {
+    "formatting": "PASS",
+    "types": "PASS",
+    "workersRuntimeTests": 18,
+    "browserScenarios": 7,
+    "maximumPlayersTested": 8,
+    "build": "PASS",
+    "deploymentDryRun": "PASS",
+    "productionDependencyAudit": "0 vulnerabilities"
+  },
+  "browserScenarios": [
+    "Built root and GAMES-prefix assets with CSP",
+    "320/390/768/1440px layouts",
+    "Real Wikipedia solo completion, reload and rejected non-link jump",
+    "Article HTML and game-control injection sanitization",
+    "Two independent browser sessions, shared start and results",
+    "CPU follows real article links",
+    "Eight independent sessions and concurrent finishes, ninth player rejected"
+  ],
+  "regressionFixes": [
+    "Keep only title/pageid in route history, never full article HTML",
+    "Monotonic room version prevents delayed HTTP replies from overwriting newer WebSocket snapshots",
+    "Deduplicate concurrent loading of the same article",
+    "Preserve mobile layout, thumbnail host and Escape expansion label",
+    "Allow give-up at the stroke cap; remove expired-room personal state"
+  ],
+  "unverified": [
+    "Public Internet deployment and real devices on separate networks",
+    "Long-duration disconnect/resume on mobile OS background suspension",
+    "Guaranteed reachability/shortest path for arbitrary Wikipedia pairs; deliberately not promised"
+  ],
+  "articleAttribution": [
+    {
+      "title": "富士山",
+      "pageid": 5149,
+      "revision": 112064573,
+      "source": "https://ja.wikipedia.org/w/index.php?title=%E5%AF%8C%E5%A3%AB%E5%B1%B1&oldid=112064573"
+    },
+    {
+      "title": "日本",
+      "pageid": 4821051,
+      "revision": 112111181,
+      "source": "https://ja.wikipedia.org/w/index.php?title=%E6%97%A5%E6%9C%AC&oldid=112111181"
+    }
+  ]
+}
