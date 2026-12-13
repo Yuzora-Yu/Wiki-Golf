@@ -37,7 +37,7 @@ async function body(request: Request): Promise<Record<string, unknown>> {
     throw new GameError('入力を確認してください。');
   }
 }
-export default {
+const handler = {
   async fetch(request: Request, env: Env): Promise<Response> {
     try {
       const url = new URL(request.url);
@@ -52,9 +52,6 @@ export default {
         return env.ASSETS.fetch(request);
       }
       const route = url.pathname.slice(prefix + 4);
-      const origin = request.headers.get('Origin');
-      if (origin && origin !== url.origin)
-        throw new GameError('このサイトから操作してください。', 403);
       if (!['GET', 'POST'].includes(request.method))
         return json({ error: 'Method not allowed' }, 405);
       if (route === '/wiki/search' && request.method === 'GET')
@@ -115,5 +112,46 @@ export default {
       );
       return json({ error: '接続できませんでした。少し待ってからお試しください。' }, 503);
     }
+  },
+} satisfies ExportedHandler<Env>;
+
+const PAGES_ORIGIN = 'https://yuzora-yu.github.io';
+export default {
+  async fetch(request: Request, env: Env): Promise<Response> {
+    const url = new URL(request.url);
+    if (!url.pathname.includes('/api/')) return handler.fetch(request, env);
+    const origin = request.headers.get('Origin');
+    if (origin && origin !== url.origin && origin !== PAGES_ORIGIN)
+      return json({ error: 'このサイトから操作してください。' }, 403);
+    let response: Response;
+    if (request.method === 'OPTIONS') {
+      const method = request.headers.get('Access-Control-Request-Method');
+      const headers = (request.headers.get('Access-Control-Request-Headers') ?? '')
+        .split(',')
+        .map((h) => h.trim().toLowerCase())
+        .filter(Boolean);
+      if (
+        !origin ||
+        !['GET', 'POST'].includes(method ?? '') ||
+        headers.some((h) => !['authorization', 'content-type'].includes(h))
+      )
+        return json({ error: '許可されていないリクエストです。' }, 403);
+      response = new Response(null, { status: 204 });
+    } else if (url.pathname.endsWith('/api/health') && request.method === 'GET') {
+      response = json({ ok: true, service: 'WikiGolf' });
+    } else {
+      response = await handler.fetch(request, env);
+    }
+    // WebSocket handshakes use the Origin check above; their response must not be rebuilt.
+    if (response.status === 101) return response;
+    const result = new Response(response.body, response);
+    if (origin === PAGES_ORIGIN) {
+      result.headers.set('Access-Control-Allow-Origin', PAGES_ORIGIN);
+      result.headers.append('Vary', 'Origin');
+      result.headers.set('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+      result.headers.set('Access-Control-Allow-Headers', 'Authorization, Content-Type');
+      result.headers.set('Access-Control-Max-Age', '600');
+    }
+    return result;
   },
 } satisfies ExportedHandler<Env>;

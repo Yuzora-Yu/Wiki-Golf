@@ -18,3 +18,10 @@
 - ランダム記事や専門記事でのCPUの探索品質。必要に応じて「遊びやすいお題」の出題集合を追加する。
 - 公開時のアカウント全体の無料枠・利用状況と、必要に応じた作成レート制限・Turnstile。アカウント契約を変更する処理は実装しない。
 - 記事が編集されるライブデータである点。現在は5分キャッシュ。同一ラウンドの全記事を取得版へ固定する競技モードは未実装。
+
+## 2026-12-13 GitHub Pagesからの公開プレイ
+
+- PagesはGitHub ActionsでViteのdistを公開する。開発用src/main.tsを直接配信しない。
+- 記事取得・採点・CPU・ルームは専用Workerへ配信。GitHub Pagesからだけ公開APIの別Originへ接続し、Worker自身と将来の同一ドメイン配置では同一Originを使う。
+- CORSを許可する追加Originは `https://yuzora-yu.github.io` に限定。認証は引き続き参加キーで行い、Cookie共有やCORSのワイルドカード許可を使わない。WebSocketもOriginを確認する。
+- Pagesの画面配信とWorkerの配信は別工程。API URLは公開情報として `.env.production` に記録し、認証トークンをリポジトリへ保存しない。

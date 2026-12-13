@@ -14,6 +14,38 @@ it('refuses cross-origin mutations and unsupported HTTP methods', async () => {
   ).toBe(403);
   expect((await call('rooms', { method: 'DELETE' })).status).toBe(405);
 });
+it('permits the GitHub Pages origin and its authenticated preflight only', async () => {
+  const allowed = await call('health', {
+    headers: { Origin: 'https://yuzora-yu.github.io' },
+  });
+  expect(allowed.status).toBe(200);
+  expect(allowed.headers.get('Access-Control-Allow-Origin')).toBe('https://yuzora-yu.github.io');
+  expect(allowed.headers.get('Access-Control-Allow-Credentials')).toBeNull();
+  const preflight = await call('rooms', {
+    method: 'OPTIONS',
+    headers: {
+      Origin: 'https://yuzora-yu.github.io',
+      'Access-Control-Request-Method': 'POST',
+      'Access-Control-Request-Headers': 'content-type,authorization',
+    },
+  });
+  expect(preflight.status).toBe(204);
+  const bad = await call('rooms', {
+    method: 'OPTIONS',
+    headers: { Origin: 'https://attacker.test', 'Access-Control-Request-Method': 'POST' },
+  });
+  expect(bad.status).toBe(403);
+  expect(bad.headers.get('Access-Control-Allow-Origin')).toBeNull();
+  const badHeader = await call('rooms', {
+    method: 'OPTIONS',
+    headers: {
+      Origin: 'https://yuzora-yu.github.io',
+      'Access-Control-Request-Method': 'POST',
+      'Access-Control-Request-Headers': 'x-override',
+    },
+  });
+  expect(badHeader.status).toBe(403);
+});
 it('requires JSON and validates input before any external request', async () => {
   expect((await call('rooms', { method: 'POST', body: 'oops' })).status).toBe(415);
   expect(

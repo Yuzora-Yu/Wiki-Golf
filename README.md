@@ -41,7 +41,19 @@ npm run test:e2e
 
 `check` は整形チェック・TypeScript・Workersランタイムでのテスト・ビルドです。E2Eは上の2つの開発サーバーを起動して実行します。Microsoft Edgeのヘッドレスブラウザを使用します。E2Eは実際のWikipediaへ接続するため、記事変更・上流側の混雑の影響を受ける場合があります。
 
-## 無料運用と公開準備
+## 公開URL・配信
+
+公開画面：**https://yuzora-yu.github.io/Wiki-Golf/**
+
+ゲームサーバー：`https://yu-zora-wiki-golf.rikai-829.workers.dev`
+
+GitHub Pagesは静的ファイルのみを配信するため、開発用TypeScriptをそのまま公開する設定では動きません。`.github/workflows/pages.yml` がmainへのpushごとに検証・Viteビルド・dist配信を実行します。Pages設定のBuild and deploymentは **GitHub Actions** です。
+
+記事取得・CPU・フレンド対戦はCloudflare側で処理します。PagesからのAPI接続先は `.env.production` の公開URLです。秘密キーを置くファイルではありません。APIはGitHub PagesのOriginだけを追加許可し、認証ヘッダーのpreflightとWebSocketに対応しています。Worker自身や将来のyu-zora.com配下では同一OriginのAPIを使います。
+
+GitHubへのpushで自動更新されるのは画面側です。`worker/`・ルールのサーバー実装・Wrangler設定を変更した場合は、検証後に `npm run deploy` でゲームサーバーも配信してください。
+
+## 無料運用
 
 フロントエンドはVite + TypeScript、ルーム管理はCloudflare Workers + SQLite-backed Durable Objects + WebSocket Hibernationです。DB製品や外部AIの契約、WikipediaのAPIキーは不要です。
 
@@ -53,7 +65,7 @@ npx wrangler deploy --dry-run
 npm run deploy
 ```
 
-Worker名は `yu-zora-wiki-golf`。初回配信時に `GolfRoom` のSQLite-backed Durable Objectを作成します。既存サイトのWorker・データベースは変更しません。この初期構築では本番配信・ゲームポータルへの掲載はまだ行っていません。
+Worker名は `yu-zora-wiki-golf`。`GolfRoom` のSQLite-backed Durable Objectでルームを管理します。2026-12-13に公開配信しました。ゲームポータルへの紹介掲載はまだ行っていません。
 
 最終的に `https://yu-zora.com/games/wiki-golf/` へ配置できるよう、相対アセットURLと同プレフィックスのAPI・静的アセット処理を実装しています。掲載時はこのWorkerへ `/games/wiki-golf/*` の経路を設定し、公開URL上で実際の2～8人対戦を再確認してからポータルの紹介・リンクを追加してください。既存の `game-portal` Worker全体を置き換える必要はありません。
 

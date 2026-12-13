@@ -4,7 +4,10 @@ import { rankPlayers, type Article, type Mode, type Settings, type Snapshot } fr
 const $ = <T extends Element = HTMLElement>(s: string) => document.querySelector<T>(s)!;
 const app = $('#app');
 const base = new URL('.', location.href);
-const api = new URL('api/', base).pathname;
+const api =
+  import.meta.env.VITE_API_ORIGIN && location.origin === 'https://yuzora-yu.github.io'
+    ? new URL('/api/', import.meta.env.VITE_API_ORIGIN).href
+    : new URL('api/', base).href;
 const escape = (s: unknown) =>
   String(s ?? '').replace(
     /[&<>"']/g,
