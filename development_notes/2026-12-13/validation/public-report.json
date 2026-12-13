@@ -1,0 +1,19 @@
+{
+  "status": "PASS",
+  "verifiedOn": "2026-12-13",
+  "site": "https://yuzora-yu.github.io/Wiki-Golf/",
+  "backend": "https://yu-zora-wiki-golf.rikai-829.workers.dev",
+  "cases": [
+    "GitHub Pages mobile: random topics, manual topics, article navigation, one-stroke finish",
+    "Public CPU plays a real Wikipedia link and finishes",
+    "Public desktop and mobile: invite URL, ready, shared start, reload recovery and both results"
+  ],
+  "apiOrigins": [
+    "https://yu-zora-wiki-golf.rikai-829.workers.dev"
+  ],
+  "websocketOrigins": [
+    "wss://yu-zora-wiki-golf.rikai-829.workers.dev"
+  ],
+  "physicalDeviceTested": false,
+  "note": "Independent browser contexts; touch-enabled Android-sized viewport. Not a physical phone test."
+}

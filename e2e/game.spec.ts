@@ -1,6 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import fs from 'node:fs/promises';
-const output = 'development_notes/2026-12-12/validation';
+const testDay = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Tokyo' }).format(new Date());
+const output = `development_notes/${testDay}/validation`;
 test('built assets work at root and future GAMES prefix with security headers', async ({
   page,
 }) => {
